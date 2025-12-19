@@ -1,0 +1,327 @@
+{
+  "name": "My workflow 2_sasha copy",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        496,
+        848
+      ],
+      "id": "f2c53c54-2d9a-4a92-86d9-05112779c545",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "=http://212.237.219.35:8080/students/20/cms/spares",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "studentId",
+              "value": "20"
+            },
+            {
+              "name": "page",
+              "value": "=0"
+            },
+            {
+              "name": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount}}"
+                  }
+                ]
+              },
+              "requestInterval": 100
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        848
+      ],
+      "id": "292e7a74-6b4c-44a6-a28a-8fd53218e198",
+      "name": "HTTP Request",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $json;\n\n// Превращаем объект в JSON‑строку\nconst jsonAsString = JSON.stringify(item);\n\n// Возвращаем как одно текстовое значение\nreturn [{ json: { rawJson: jsonAsString } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        928
+      ],
+      "id": "1d7986ec-bd4c-460b-af19-da88d6c0c6ef",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        944,
+        848
+      ],
+      "id": "c4618a25-9dfe-4cc6-b17d-e8486ff38caf",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "CJrynIxGlRiIin3r",
+          "mode": "list",
+          "cachedResultName": "integritytable_20",
+          "cachedResultUrl": "/projects/nUUZyDTdrpkacmxD/datatables/CJrynIxGlRiIin3r"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        736
+      ],
+      "id": "7704c112-1c25-4aa9-ac86-a9027c5cd451",
+      "name": "Get row(s)1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем все входные элементы (items)\nconst items = $input.all();\n// Возвращаем массив новых объектов с \"разобранным\" value\nreturn items.map(i => {\n  const obj = JSON.parse(i.json.value);\n  return {json: obj};\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        736
+      ],
+      "id": "5eecf85f-c80e-492a-ae2d-c43601051786",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем входные данные — массив объектов\nconst items = $input.all();\n\n// Преобразуем каждый объект в строку 'значение1;значение2;...;значениеN'\nconst lines = items.map(i => {\n  const obj = i.json;\n  const keys = Object.keys(obj);\n  const values = keys.map(k => {\n    const val = obj[k];\n    return val !== null && val !== undefined ? String(val) : '';\n  });\n  return values.join(';');\n});\n\n// Возвращаем единый объект, где все строки объединены через перенос строки\nreturn [{ json: { result: lines.join('\\n') } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        736
+      ],
+      "id": "f620c118-6555-4474-aeb6-ea00f7cbcb20",
+      "name": "Code in JavaScript4",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://212.237.219.35:8080/students/20/report/csv",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "studentId",
+              "value": "20"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/csv",
+        "body": "={{ $json.result }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2064,
+        736
+      ],
+      "id": "12496140-a300-4625-8b7d-ed500a4d7d6d",
+      "name": "HTTP Request2",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "CJrynIxGlRiIin3r",
+          "mode": "list",
+          "cachedResultName": "integritytable_20",
+          "cachedResultUrl": "/projects/nUUZyDTdrpkacmxD/datatables/CJrynIxGlRiIin3r"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "value",
+              "condition": "like",
+              "keyValue": "={{ $json.rawJson.parseJson().spareCode }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "value": "={{ $json.rawJson }}"
+          },
+          "matchingColumns": [
+            "value"
+          ],
+          "schema": [
+            {
+              "id": "value",
+              "displayName": "value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        736
+      ],
+      "id": "99fcddd8-fdd6-49f8-8903-c38d860aedd6",
+      "name": "Upsert row(s)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "16776f8e-43bf-4fbf-b6f1-f305d5eb26f5",
+  "meta": {
+    "instanceId": "e3886f49d8aed7fc0053bc5674fcb78b1c8980a137b1cdc4ccf1c80f014a5712"
+  },
+  "id": "ZVINx8uqUzVhSFF0",
+  "tags": []
+}
